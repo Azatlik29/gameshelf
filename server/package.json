@@ -1,0 +1,16 @@
+{
+  "name": "gameshelf",
+  "version": "1.0.0",
+  "description": "A searchable game catalogue with a browser client and an Express API.",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}
