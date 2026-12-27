@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101014">
+  <title>GameShelf — Игровой каталог</title>
+  <link rel="icon" href="logo.svg">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="sprites" aria-hidden="true">
+    <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="heart" viewBox="0 0 24 24"><path d="M12 21 3.55 12.7C-2 6.6 6.9-.7 12 6c5.1-6.7 14 .6 8.45 6.7Z"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="star" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="m12 1 3.35 7.1 7.65 1.1-5.55 5.4 1.3 7.7L12 18.7l-6.75 3.6 1.3-7.7L1 9.2l7.65-1.1Z"/></symbol>
+    <symbol id="find" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.2"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="pencil" viewBox="0 0 24 24"><path d="m14 6 4 4M3 21l5-1L21 7q1-1 0-2l-2-2q-1-1-2 0L4 16Z"/></symbol>
+    <symbol id="trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 14q0 1 1 1h10q1 0 1-1l1-14m-9 4v7m4-7v7"/></symbol>
+    <symbol id="bolt" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M13 1 2 14h8l-1 9L22 9h-9l2-8Z"/></symbol>
+    <symbol id="sort" viewBox="0 0 24 24"><path d="M7 20V4M3 8l4-4 4 4m6-4v16m-4-4 4 4 4-4"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="./"><img src="logo.svg" width="36" height="32" alt="">GameShelf</a>
+      <nav aria-label="Разделы">
+        <button id="catalog" aria-pressed="true"><svg><use href="#grid"/></svg>Каталог</button>
+        <button id="favorites" aria-pressed="false"><svg><use href="#heart"/></svg>Избранное</button>
+      </nav>
+      <button class="primary" id="add"><svg><use href="#plus"/></svg>Добавить игру</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="hero" hidden aria-label="Игры с высоким рейтингом">
+      <img id="banner" class="art" alt="">
+      <div class="feature">
+        <div class="kicker"><svg><use href="#bolt"/></svg>В центре внимания</div>
+        <h2 id="hero-title"></h2>
+        <div class="details"><span class="rating"><svg><use href="#star"/></svg><span id="score"></span></span><span id="hero-meta"></span></div>
+        <button id="more">Подробнее <svg><use href="#arrow"/></svg></button>
+      </div>
+      <div class="slides">
+        <div id="dots" aria-hidden="true"></div>
+        <button id="prev" aria-label="Предыдущая игра"><svg class="flip"><use href="#right"/></svg></button>
+        <button id="next" aria-label="Следующая игра"><svg><use href="#right"/></svg></button>
+      </div>
+    </section>
+    <section aria-labelledby="heading">
+      <div class="toolbar">
+        <h1><span id="heading">Все игры</span><span id="count" aria-live="polite">0</span></h1>
+        <div class="filters">
+          <label class="search"><svg><use href="#find"/></svg><input id="search" type="search" placeholder="Поиск игр…" aria-label="Поиск игр" maxlength="80"></label>
+          <label class="drop"><select id="genre" aria-label="Жанр"><option value="">Все жанры</option></select><svg><use href="#right"/></svg></label>
+          <label class="drop"><select id="platform" aria-label="Платформа"><option value="">Все платформы</option></select><svg><use href="#right"/></svg></label>
+          <label class="order" title="Сортировка"><svg><use href="#sort"/></svg><select id="sortBy" aria-label="Сортировка">
+            <option value="default">По умолчанию</option><option value="name">По названию</option>
+            <option value="rating">Сначала лучшие</option><option value="year">Сначала новые</option>
+          </select></label>
+        </div>
+      </div>
+      <div id="error" class="error" role="alert" hidden></div>
+      <div id="cards" aria-busy="true"></div>
+      <div id="empty"><p id="status" role="status">Загрузка каталога…</p><button id="reset" class="secondary" hidden>Сбросить фильтры</button></div>
+    </section>
+  </main>
+  <template id="card">
+    <article>
+      <button class="open">
+        <img alt="" class="art">
+        <span class="summary">
+          <span class="game-name"></span><span class="rating"><svg><use href="#star"/></svg><span class="value"></span></span>
+        </span>
+        <span class="meta"></span>
+      </button>
+      <button class="like" aria-pressed="false"><svg><use href="#heart"/></svg></button>
+    </article>
+  </template>
+
+  <dialog id="detail" aria-labelledby="name">
+    <button class="close" aria-label="Закрыть"><svg><use href="#close"/></svg></button>
+    <img id="cover" class="art" alt="">
+    <div class="body">
+      <h2 id="name"></h2>
+      <a id="store" target="_blank" rel="noopener noreferrer" hidden>Открыть в Steam ↗</a>
+      <dl>
+        <div><dt>Жанр</dt><dd id="info-genre"></dd></div>
+        <div><dt>Платформа</dt><dd id="info-platform"></dd></div>
+        <div><dt>Год выхода</dt><dd id="info-year"></dd></div>
+        <div><dt>Оценка каталога</dt><dd id="info-rating"></dd></div>
+      </dl>
+      <div class="actions">
+        <button class="danger" id="remove"><svg><use href="#trash"/></svg>Удалить</button>
+        <button class="primary" id="edit"><svg><use href="#pencil"/></svg>Изменить</button>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="editor" aria-labelledby="form-title">
+    <button class="close" aria-label="Закрыть"><svg><use href="#close"/></svg></button>
+    <form id="form" class="body">
+      <h2 id="form-title">Добавить игру</h2>
+      <label>Название<input name="title" required maxlength="80" placeholder="Название игры" autofocus></label>
+      <div class="pair">
+        <label>Жанр<select name="genre" required></select></label>
+        <label>Платформа<select name="platform" required></select></label>
+      </div>
+      <div class="pair">
+        <label>Год выхода<input type="number" name="year" min="1950" max="2100" required></label>
+        <label>Рейтинг от 0 до 10<input type="number" name="rating" min="0" max="10" step="any" placeholder="8.5" required></label>
+      </div>
+      <p class="error" role="alert" hidden></p>
+      <div class="actions"><button type="button" class="secondary cancel">Отмена</button><button class="primary" type="submit">Сохранить</button></div>
+    </form>
+  </dialog>
+  <dialog id="confirm" aria-labelledby="question">
+    <div class="body">
+      <h2 id="question">Удалить игру?</h2>
+      <p id="warning"></p><p class="error" role="alert" hidden></p>
+      <div class="actions"><button class="secondary cancel" autofocus>Отмена</button><button class="danger" id="delete">Удалить</button></div>
+    </div>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>
